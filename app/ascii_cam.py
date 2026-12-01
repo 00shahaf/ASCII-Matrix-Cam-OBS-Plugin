@@ -2,7 +2,7 @@
 """ASCII Cam: your webcam, live, as ASCII art or Matrix-style digital rain.
 
     python3 ascii_cam.py                       open the live window
-    python3 ascii_cam.py --still IN.jpg OUT.png [--mode matrix] [--cols 160]
+    python3 ascii_cam.py --still IN.jpg OUT.png [--mode Matrix] [--cols 160]
                                                render one image (handy for testing)
 
 Keys: Space snapshot (PNG) · Ctrl+C copy frame as text · M switch mode ·
@@ -37,6 +37,12 @@ PALETTES = {                    # (name, rgb 0..1); None = source colour
     "Cyan": (0.3, 0.9, 1.0),
 }
 MODES = ["ASCII", "Blocks", "Matrix"]
+MATRIX_CLARITY = 0.5              # Matrix look: 0 = rain-first (original), 1 = picture-first
+
+
+def smoothstep(e0, e1, x):
+    t = np.clip((x - e0) / (e1 - e0), 0, 1)
+    return t * t * (3 - 2 * t)
 
 
 def qimage_to_array(img):
@@ -199,7 +205,25 @@ class Renderer:
             angle = (np.degrees(0.5 * np.arctan2(b, a)) + 180) % 180    # gradient direction
             bins = ((angle + 22.5) // 45).astype(np.int64) % 4
             edge_idx = np.where(strength > self.edge_threshold, bins, -1)
+        if self.mode == "Matrix":
+            self.rain_edge = self.outline(lum2, rows, cols)
         return colour, lum, edge_idx
+
+    @staticmethod
+    def outline(lum2, rows, cols):
+        """Matrix-mode outline strength per cell, 0..1: Sobel over the 4x4 quadrant window
+        around each cell (so it sees a silhouette, not detail inside one cell), lit only on
+        the bright side of a boundary so outlines stay one cell thin."""
+        p = np.pad(lum2, 1, mode="edge")
+        S = lambda oy, ox: p[oy:oy + 2 * rows:2, ox:ox + 2 * cols:2]
+        gx = gy = ring = 0
+        for j, w in enumerate((1, 2, 2, 1)):
+            gx = gx + w * (S(j, 3) - S(j, 0))
+            gy = gy + w * (S(3, j) - S(0, j))
+            ring = ring + S(j, 3) + S(j, 0) + S(3, j) + S(0, j)
+        mean = lum2.reshape(rows, 2, cols, 2).mean((1, 3))
+        strength = np.sqrt(gx * gx + gy * gy) * 1.3
+        return smoothstep(0.6, 1.3, strength) * (mean >= ring / 16)
 
     # --- rendering --------------------------------------------------------------------
     def render(self, frame):
@@ -287,10 +311,23 @@ class Renderer:
         # Glyphs flicker: a few change every frame, and the head always gets a fresh one
         flip = (rng.random((rows, cols)) < 0.02) | head
         self.glyphs[flip] = rng.integers(0, len(RAIN_CHARS), flip.sum())
-        # The picture decides how bright the rain is; a faint floor keeps the face visible
-        # between drops.
-        value = lum ** 1.2 * (0.22 + 0.78 * rain)
-        return self.glyphs, np.clip(value * 1.4, 0, 1), head & (lum > 0.15)
+        # The original look: the rain leads and the picture only sets how bright it is.
+        old_value = np.clip(lum ** 1.2 * (0.22 + 0.78 * rain) * 1.4, 0, 1)
+        old_white = (head & (lum > 0.15)).astype(np.float32)
+        # Picture-first look: the picture is the base and the rain an accent on top, the
+        # background sinks (with dim rain still falling through it) and outlines glow.
+        edge = getattr(self, "rain_edge", None)
+        if edge is None or edge.shape != lum.shape:
+            edge = np.zeros_like(lum)
+        value = smoothstep(0.08, 0.85, lum) * (0.5 + 0.5 * rain)
+        value = np.maximum(value, edge * (0.55 + 0.25 * rain))
+        value = np.maximum(value, 0.22 * rain)
+        value = np.clip(value * 1.2, 0, 1)
+        white = np.maximum(head * np.maximum(lum >= 0.55, edge), edge * 0.12)
+        # Halfway between the two (0 = original, 1 = picture-first)
+        value = old_value + (value - old_value) * MATRIX_CLARITY
+        white = old_white + (white - old_white) * MATRIX_CLARITY
+        return self.glyphs, value, white
 
 
 def run_still(args):

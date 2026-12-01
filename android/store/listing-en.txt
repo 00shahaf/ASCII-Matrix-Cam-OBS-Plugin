@@ -1,0 +1,32 @@
+=== App name (30 max) ===
+ASCII Cam: Matrix Rain Camera
+
+=== Short description (80 max) ===
+Your camera, live, as ASCII art or Matrix digital rain. Snap photos and videos.
+
+=== Full description (4000 max) ===
+See the world as text. ASCII Cam turns your phone's camera into live ASCII art, chunky block art or falling Matrix-style digital rain, smoothly and in real time, and lets you save it as photos and videos.
+
+THREE LOOKS
+• ASCII: classic text art, with edge characters ( | / - \ ) that trace outlines like faces, glasses and shoulders.
+• Blocks: bold ░▒▓█ shading.
+• Matrix: falling green katakana rain, shaped by whatever the camera sees.
+
+MAKE IT YOURS
+• Colours: the picture's own colours, green phosphor, white, amber or cyan.
+• Detail: from big chunky characters to fine, sharp text.
+• Invert, and edges on or off.
+• Pinch to zoom.
+• Front and back camera. The selfie camera works like a mirror.
+
+PHOTOS AND VIDEOS
+• Take photos (crisp PNG) and record videos with sound (MP4, 30 fps).
+• They're saved to your gallery: Pictures/ASCII Cam and Movies/ASCII Cam.
+• What you see is exactly what you get.
+
+FAST AND PRIVATE
+• It all runs on your phone's graphics chip, so it keeps up with the camera.
+• No internet access at all: nothing ever leaves your phone.
+• No account, no ads, no tracking.
+
+Great for profile pictures, music videos, retro and hacker vibes, or just seeing yourself in the Matrix.

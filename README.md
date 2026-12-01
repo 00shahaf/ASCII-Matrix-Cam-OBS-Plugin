@@ -4,12 +4,13 @@ Turn your webcam (or any OBS source) into live **ASCII art**, **blocks** or fall
 
 ![ASCII and digital-rain styles](docs/preview.png)
 
-There are two versions; use either or both:
+There are three versions; use any of them:
 
 | | What it is | Runs on |
 |---|---|---|
 | **OBS plugin** (`obs-plugin/`) | A video filter for OBS Studio, drawn on the GPU. Works on any source, and with OBS's Virtual Camera you can use it in Zoom, Meet, Discord or Teams. | Windows, Linux (OBS 30 or newer) |
 | **Standalone app** (`app/`) | A small window showing your webcam live, with snapshots and copy-as-text. | Windows, Linux, macOS (Python) |
+| **Android app** (`android/`) | The phone camera live in all three styles, with photo and video capture. | Android 10 or newer |
 
 ---
 
@@ -112,6 +113,16 @@ maker's app.
 | H | Hide the controls |
 | F11 / Esc | Fullscreen / leave fullscreen |
 
+## Android app
+
+The same styles on your phone's camera, drawn on the GPU (an OpenGL ES port of the OBS shader),
+with photos and video saved to your gallery. It's in closed testing on Google Play.
+
+**Build it yourself:** install JDK 17 and the Android SDK, then in `android/` run
+`./gradlew assembleDebug` and install `app/build/outputs/apk/debug/app-debug.apk` on your phone.
+
+---
+
 ## How it works
 
 - **Image, not text.** Every character is drawn once into a tile. Each frame is a lookup into those tiles
@@ -123,7 +134,8 @@ maker's app.
 - **No shimmer** (app). Contrast adapts smoothly and each cell only changes once it has really changed,
   so camera noise doesn't make characters flicker.
 - **Digital rain.** Mirrored half-width katakana fall at random speeds with bright heads. The picture
-  sets how bright the rain is, so you show up in it.
+  stays visible under the rain, outlines glow and the background darkens, so people and shapes stand
+  out. `MATRIX_CLARITY` in the code sets the balance between rain and picture.
 
 ## License and credits
 
